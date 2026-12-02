@@ -26,7 +26,7 @@ jobs:
         run: |
           if [ -n "$(git status --porcelain)" ]; then
             git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
-            git add all.json prizes.json crowd.json latest.json
+            git add all.json prizes.json crowd.json styles.json latest.json
             git commit -m "데이터 갱신 $(node -e "console.log(require('./latest.json').latest)")회"
             git push
           fi
