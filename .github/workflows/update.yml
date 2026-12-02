@@ -1,0 +1,32 @@
+# 매주 토요일 추첨 뒤에 데이터를 갱신해요. 변경이 있을 때만 커밋하고, 커밋하면 GitHub Pages 가 새로 배포돼요.
+name: update-data
+on:
+  schedule:
+    - cron: '30 12 * * 6'   # 토 21:30 KST (추첨 직후, 소스가 늦을 수 있어 아래로 재시도)
+    - cron: '30 15 * * 6'   # 일 00:30 KST
+    - cron: '30 17 * * 6'   # 일 02:30 KST
+    - cron: '0 0 * * 0'     # 일 09:00 KST
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/update.mjs
+      - run: node scripts/check.mjs
+      - name: 변경이 있을 때만 커밋
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+            git add all.json prizes.json crowd.json latest.json
+            git commit -m "데이터 갱신 $(node -e "console.log(require('./latest.json').latest)")회"
+            git push
+          fi
